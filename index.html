@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FASTY — Xác nhận email</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    color: #0E2F1E;
+    background: linear-gradient(180deg, #DDEFE1 0%, #EEF8F0 30%, #F4FBF5 100%);
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px 16px;
+  }
+  .card {
+    width: 100%; max-width: 420px;
+    background: #fff;
+    border: 1px solid #DCEFE0;
+    border-radius: 22px;
+    box-shadow: 0 18px 34px -18px rgba(18, 140, 58, .28);
+    padding: 28px 22px 24px;
+    text-align: center;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+  .brand .mark {
+    width: 34px; height: 34px; border-radius: 11px;
+    background: linear-gradient(135deg, #0B6B2C, #128C3A 55%, #34B45B);
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 14px -6px rgba(11, 107, 44, .5);
+  }
+  .brand b { font-size: 20px; letter-spacing: 1px; color: #0B6B2C; font-weight: 900; }
+  .brand b span { color: #F7CE2A; }
+  .icon {
+    width: 74px; height: 74px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px;
+  }
+  .icon.ok { background: #E9F7EC; color: #128C3A; }
+  .icon.err { background: #FDECEC; color: #D64545; }
+  h1 { font-size: 21px; margin: 0 0 8px; line-height: 1.25; color: #0E2F1E; }
+  p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: #3E5A4A; }
+  .btn {
+    display: block; margin: 18px 0 10px; padding: 14px 18px;
+    border-radius: 999px; text-decoration: none;
+    background: linear-gradient(95deg, #0B6B2C, #128C3A 55%, #34B45B);
+    color: #fff; font-size: 15px; font-weight: 800;
+    box-shadow: 0 14px 26px -14px rgba(18, 140, 58, .7);
+  }
+  .hint { font-size: 12px; color: #5E7A69; margin-top: 6px; }
+  .hidden { display: none; }
+  .desc {
+    margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+    background: #F0FAF2; font-size: 12.5px; color: #2E4A3A; word-break: break-word;
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="#F7CE2A"/></svg>
+      </span>
+      <b>FAST<span>Y</span></b>
+    </div>
+
+    <section id="okState">
+      <div class="icon ok" aria-hidden="true">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h1>Email đã được xác nhận</h1>
+      <p>Cảm ơn bạn! Tài khoản FASTY đã sẵn sàng để đăng nhập.</p>
+      <a class="btn" href="com.fasty.app://email-confirmed">Mở ứng dụng FASTY</a>
+      <p class="hint">Hoặc quay lại ứng dụng FASTY và đăng nhập bằng email, mật khẩu vừa tạo.</p>
+    </section>
+
+    <section id="errState" class="hidden">
+      <div class="icon err" aria-hidden="true">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none"><path d="M12 8v5m0 3.5h.01M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h1>Không xác nhận được email</h1>
+      <p>Link xác nhận có thể đã hết hạn hoặc đã được dùng. Hãy mở lại ứng dụng FASTY và thử đăng nhập; nếu tài khoản chưa xác nhận, hãy đăng ký lại để nhận email mới.</p>
+      <div id="errDesc" class="desc"></div>
+    </section>
+  </main>
+
+<script>
+(function () {
+  var hash = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+  var query = new URLSearchParams(location.search || '');
+  var err = hash.get('error_description') || query.get('error_description') ||
+            hash.get('error') || query.get('error');
+  if (err) {
+    document.getElementById('okState').classList.add('hidden');
+    document.getElementById('errState').classList.remove('hidden');
+    document.getElementById('errDesc').textContent = decodeURIComponent(String(err).replace(/\+/g, ' '));
+  }
+  // Không để token xác nhận nằm lại trên thanh địa chỉ.
+  if (location.hash && (hash.has('access_token') || hash.has('error') || hash.has('error_description'))) {
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
+})();
+</script>
+</body>
+</html>
